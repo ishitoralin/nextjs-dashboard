@@ -4,6 +4,13 @@ import { invoices, customers, revenue, users } from '../lib/placeholder-data';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
 
+async function clearTables() {
+  await sql`DELETE FROM invoices;`;
+  await sql`DELETE FROM customers;`;
+  await sql`DELETE FROM revenue;`;
+  await sql`DELETE FROM users;`;
+}
+
 async function seedUsers() {
   await sql`CREATE EXTENSION IF NOT EXISTS "uuid-ossp"`;
   await sql`
@@ -103,12 +110,13 @@ async function seedRevenue() {
 
 export async function GET() {
   try {
-    const result = await sql.begin((sql) => [
-      seedUsers(),
-      seedCustomers(),
-      seedInvoices(),
-      seedRevenue(),
-    ]);
+    await sql.begin(async (sql) => {
+      // await clearTables();
+      // await seedUsers();
+      // await seedCustomers();
+      // await seedInvoices();
+      // await seedRevenue();
+    });
 
     return Response.json({ message: 'Database seeded successfully' });
   } catch (error) {
